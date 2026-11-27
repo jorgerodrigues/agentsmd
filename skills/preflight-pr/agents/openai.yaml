@@ -1,0 +1,4 @@
+interface:
+  display_name: "Preflight PR"
+  short_description: "Run the local CI gate before pushing"
+  default_prompt: "Use $preflight-pr to run this repository's local CI gate before pushing."

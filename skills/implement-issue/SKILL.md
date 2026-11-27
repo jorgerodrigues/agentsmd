@@ -27,6 +27,8 @@ Use the PR's actual base or the tracked stack parent for the review when known. 
 
 ## 3. Submit and mark the PR ready
 
+Before every push, load `preflight-pr` if available and require its gate to pass when the repository has a profile.
+
 If the user asked to keep the work local, hand off after review. Otherwise, follow the repository's branch workflow and run any checks it requires before submitting. Prefer `gh` for GitHub operations and native GitHub stacks through `gh stack` from `github/gh-stack` for dependent branches. Use ordinary Git to stage and commit changes. Reuse the PR on the task branch or open a draft with `gh pr create --draft` for an unstacked branch or `gh stack submit --auto` for an authorized stack. Write or update the description with `gh pr edit`, follow the repository's required template and skills, and link the Linear issue.
 
 Graphite configuration or an installed `gt` does not select Graphite. Use it only when the user explicitly requests it, the repository requires it, or `gh` and `gh stack` cannot safely handle the existing stack. State the concrete reason before using it. If native GitHub stacks are unavailable, prefer ordinary PRs through `gh` where the branch chain can be preserved safely. When adopting an existing stack, preserve branch order, PR bases, and existing review work.

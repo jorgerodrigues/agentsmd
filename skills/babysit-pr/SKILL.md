@@ -154,6 +154,8 @@ Push through step 5, then read the merge state again — GitHub takes a moment t
 
 Make the fixes for this round together, then run the repo's own narrow checks for what you touched (typecheck, lint, the relevant tests) before pushing. Pushing a broken fix costs a full CI cycle to discover.
 
+Before every push, load `preflight-pr` if available and require its gate to pass when the repository has a profile.
+
 Amend the branch — do not add a round-per-commit. For GitHub stacks, stage the fix files and amend with ordinary Git:
 
 ```sh

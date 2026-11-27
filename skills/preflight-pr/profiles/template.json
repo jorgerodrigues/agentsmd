@@ -1,0 +1,34 @@
+{
+  "generators": [
+    {
+      "name": "generate-schema",
+      "command": "npm run generate:schema",
+      "when": ["src/schema/**", "generated/schema.json"],
+      "writes": ["generated/schema.json"]
+    }
+  ],
+  "checks": [
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "when": ["src/**", "eslint.config.js", "package.json"]
+    }
+  ],
+  "rules": [
+    {
+      "name": "schema-version",
+      "when": ["src/schema/**"],
+      "require": "schema-version.txt",
+      "message": "Bump the schema version when the schema changes."
+    }
+  ],
+  "specs": {
+    "name": "unit-tests",
+    "command": "node --test",
+    "map": [
+      { "source": "^src/(.+)\\.js$", "test": "test/$1.test.js" },
+      { "source": "^test/.+\\.test\\.js$", "test": "$&" }
+    ],
+    "always": ["test/contract.test.js"]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "generators": [
+    {
+      "name": "openapi",
+      "command": "pnpm build:openapi",
+      "when": ["apps/api/**", "packages/**", "package.json", "pnpm-{lock,workspace}.yaml", "turbo.json", ".github/workflows/test.yml"],
+      "writes": ["apps/api/openapi.json", "apps/api/openapi.published.json"]
+    },
+    {
+      "name": "feature-map",
+      "command": "pnpm build:feature-map",
+      "when": ["docs/feature_map.md", "apps/api/bin/build_feature_map.ts", "apps/api/src/prompts/shared/feature_map.md", "apps/api/src/agent/controls_assistant/feature_map.md", "apps/api/package.json", "package.json", ".github/workflows/test.yml"],
+      "writes": ["apps/api/src/prompts/shared/feature_map.md", "apps/api/src/agent/controls_assistant/feature_map.md"]
+    },
+    {
+      "name": "case-books",
+      "command": "pnpm --filter @plinto/api eval:case-book",
+      "when": ["apps/api/**", "packages/**", ".oxfmtrc.json", "pnpm-{lock,workspace}.yaml", ".github/workflows/test.yml"],
+      "writes": ["apps/api/src/evals/**/CASES.md"]
+    }
+  ],
+  "checks": [
+    { "name": "dead-code", "command": "pnpm dead-code --format compact --quiet" },
+    { "name": "fallow-gates", "command": "node .github/scripts/check_fallow_gates.mjs" },
+    { "name": "script-references", "command": "node .github/scripts/check_script_references.mjs" },
+    { "name": "node-version-mentions", "command": "node .github/scripts/check_node_version_mentions.mjs" },
+    { "name": "import-order-pragmas", "command": "node .github/scripts/check_import_order_pragmas.mjs" },
+    { "name": "acceptance-criteria-ids", "command": "node .github/scripts/check_acceptance_criteria_ids.mjs" },
+    { "name": "feature-map-coverage", "command": "node .github/scripts/check_feature_map_coverage.mjs" },
+    { "name": "api-spec-sources", "command": "node .github/scripts/check_api_spec_sources.mjs" },
+    { "name": "translation-keys", "command": "node .github/scripts/check_translation_keys.mjs" },
+    { "name": "predates-directives", "command": "node .github/scripts/check_predates_directives.mjs" },
+    {
+      "name": "api-typecheck",
+      "cwd": "apps/api",
+      "command": "mkdir -p node_modules/.cache/preflight && NODE_OPTIONS=--max-old-space-size=4096 pnpm exec tsc --pretty false --incremental --tsBuildInfoFile node_modules/.cache/preflight/api.tsbuildinfo",
+      "when": ["apps/api/**", "packages/**", "package.json", "pnpm-{lock,workspace}.yaml", "tsconfig*.json", ".node-version"]
+    },
+    {
+      "name": "web-typecheck",
+      "cwd": "apps/web",
+      "command": "mkdir -p node_modules/.cache/preflight && pnpm exec tsc -p tsconfig.app.json --pretty false --incremental --tsBuildInfoFile node_modules/.cache/preflight/web.tsbuildinfo",
+      "when": ["apps/web/**", "apps/api/**", "packages/**", "package.json", "pnpm-{lock,workspace}.yaml", "tsconfig*.json", ".node-version"]
+    },
+    {
+      "name": "api-eslint",
+      "cwd": "apps/api",
+      "command": "mkdir -p node_modules/.cache/preflight && pnpm exec eslint . --cache --cache-location node_modules/.cache/preflight/eslint",
+      "when": ["apps/api/**", "packages/**", "package.json", "pnpm-{lock,workspace}.yaml", "eslint.config.*", ".node-version"]
+    }
+  ],
+  "rules": [
+    {
+      "name": "fixtures-cache-key",
+      "when": ["apps/api/src/models/**/*.ts", "apps/api/src/migrations/**/*.ts", "apps/api/src/libs/encryption.ts"],
+      "require": "apps/api/fixtures-cache-key",
+      "message": "Bump the fixtures cache key to a branch-unique value, such as v80-what-changed. Changes to other code that alters seeded values need a bump too."
+    }
+  ],
+  "specs": {
+    "name": "api-specs",
+    "cwd": "apps/api",
+    "command": "pnpm --filter @plinto/api exec mocha --no-config --no-package --require mocha-suppress-logs --require ./src/tests/setup.ts --exit",
+    "map": [
+      { "source": "^apps/api/src/(?!tests/)(.+)\\.tsx?$", "test": "apps/api/src/tests/$1.spec.ts" },
+      { "source": "^apps/api/src/(?!tests/)(.+)/index\\.ts$", "test": "apps/api/src/tests/$1.spec.ts" },
+      { "source": "^apps/api/src/tests/(.+)(?<!\\.spec)\\.ts$", "test": "apps/api/src/tests/$1.spec.ts" },
+      { "source": "^apps/api/bin/(.+)\\.ts$", "test": "apps/api/src/tests/bin/$1.spec.ts" },
+      { "source": "^apps/api/src/tests/.+\\.spec\\.ts$", "test": "$&" }
+    ],
+    "always": [
+      "apps/api/src/tests/integration/jsonapi_date_contract.spec.ts",
+      "apps/api/src/tests/integration/fk_relations.spec.ts",
+      "apps/api/src/tests/libs/prompts.spec.ts",
+      "apps/api/src/tests/agent/controls_assistant/capabilities.spec.ts",
+      "apps/api/src/tests/agent/controls_assistant/financial_explorer/index.spec.ts",
+      "apps/api/src/tests/agent/controls_assistant/index.spec.ts",
+      "apps/api/src/tests/agent/controls_assistant/tools.spec.ts"
+    ]
+  }
+}

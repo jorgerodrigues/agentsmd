@@ -10,6 +10,13 @@
     .stop { display: grid; gap: var(--space-3); scroll-margin-top: var(--space-5); }
     .stop + .stop { margin-top: var(--space-5); }
     .stop figure img { border: 1px solid var(--border); border-radius: var(--radius); }
+    figure { grid-template-columns: minmax(0, 1fr); }
+    .figure-media {
+      justify-self: unsafe center;
+      width: max-content;
+      min-width: 100%;
+      max-width: min(72rem, calc(100vw - 2 * var(--space-5)));
+    }
     .diagram { overflow-x: auto; }
     .diagram img { max-width: none; }
   </style>
@@ -30,7 +37,7 @@
       <p>{{ARCHITECTURE_EXPLANATION}}</p>
       <!-- Remove the figure when prose is enough. Embed the rendered Mermaid SVGs as data URLs. -->
       <figure>
-        <div class="diagram" role="region" aria-label="Implementation flow" tabindex="0">
+        <div class="figure-media diagram" role="region" aria-label="Implementation flow" tabindex="0">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="{{MERMAID_DARK_SVG_DATA_URL}}">
             <img src="{{MERMAID_SVG_DATA_URL}}" alt="{{MERMAID_ALT}}" width="{{MERMAID_WIDTH}}">
@@ -84,7 +91,9 @@
         <p class="source with-icon"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><a href="{{DECISION_SOURCE_URL}}">{{DECISION_SOURCE_LABEL}}</a></p>
         <!-- Capture or use an existing real screenshot whenever possible. Move or repeat this figure beside the step it demonstrates. If no useful capture is available, remove the figure and explain why in Verification. -->
         <figure>
-          <img src="{{SCREENSHOT_DATA_URL}}" alt="{{SCREENSHOT_ALT}}">
+          <div class="figure-media">
+            <img src="{{SCREENSHOT_DATA_URL}}" alt="{{SCREENSHOT_ALT}}">
+          </div>
           <figcaption>{{SCREENSHOT_CAPTION}}</figcaption>
         </figure>
         <!-- Use this disclosure for a secondary case. It can contain its own code and source links. -->

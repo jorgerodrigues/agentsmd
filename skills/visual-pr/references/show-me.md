@@ -1,9 +1,6 @@
----
-name: show-me
-description: Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts.
----
+# Visual outline conventions
 
-Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
+This is a bundled reference for `visual-pr`, not a separate skill or slash command. Help the user understand the current topic visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
 
 - Show logic or an algorithm as pseudocode:
 
@@ -43,7 +40,7 @@ src/
 └── transport/      # sends API requests
 ```
 
-- Show component interaction, control flow, or data flow with Mermaid:
+- Show component interaction, control flow, or data flow with Mermaid in a PR body, because GitHub renders it. Use a compact text tree when the flow is simple. For an interactive diagram in an Amp reply, load `creating-artifacts` by name when available instead of writing Mermaid.
 
 ```mermaid
 sequenceDiagram
@@ -114,10 +111,6 @@ function expandSkill(command: string): string {
 }
 ```
 
-- For a visual UI, layout, state comparison, or concept too dense for Mermaid, create one focused HTML artifact. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile; then display it inline:
-
-```task-artifact
-.humanlayer/tasks/{task-slug}/show-me-{description}.html
-```
+- For a visual UI, layout, state comparison, or concept too dense for a text sketch, use an available visual-artifact tool and its guidance, such as Amp's `creating-artifacts` skill. If a local HTML file is needed, save it in the same place as the description draft from step 5 of the skill. Match the product's colors, type, spacing, and components, and use real labels and data. Present only links or embeds the tool actually supports. If no suitable tool exists, keep the PR body self-contained with text and code views. Do not invent a hosted artifact or rely on a hook that is not installed. Generated concepts explain a design; they do not prove that the UI ran.
 
 - Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question.

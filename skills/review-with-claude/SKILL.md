@@ -1,6 +1,7 @@
 ---
 name: review-with-claude
 description: Delegate a full, prioritized code review of the current branch to a fresh Claude CLI session, then fix the findings and re-review until it reports the branch clean. Use when the user invokes $review-with-claude or asks to review the branch with Claude, run a claude review, or get a second opinion on the current changes from Claude. The spawned session only reviews; this agent does all the fixing, and never commits, pushes, or posts to GitHub.
+compatibility: Requires Git, jq, an authenticated Claude CLI in the current execution environment, and the review-pr skill. Publishing this skill does not install tools or transfer authentication.
 ---
 
 # Review with Claude
@@ -21,14 +22,16 @@ The review rubric lives in the `review-pr` skill, not here. This skill only driv
 
 Run everything from the repository root (`git rev-parse --show-toplevel`).
 
-- `command -v claude` and `command -v jq` — both are required. If either is missing, say so and stop. Do not substitute your own review.
-- Run `claude auth status` from the same execution context that will launch the reviewer. On macOS, Claude can store authentication in Keychain, and a restricted sandbox can report `"loggedIn": false` even when the user's terminal is logged in because it cannot read those credentials. If that happens, retry outside the restricted sandbox, requesting credential-access approval when required, and run every later `claude` command in that same context. Only ask the user to log in when the unrestricted check also reports that they are logged out.
-- Confirm the reviewer's rubric is installed: `~/.claude/skills/review-pr` must exist. If it does not, stop and tell the user to run this repo's `link.sh`. Without it the spawned session reviews with no rubric and the priorities become meaningless.
+- `command -v git`, `command -v claude`, and `command -v jq` — all are required. If one is missing, say so and stop. Do not substitute your own review.
+- Run `claude auth status` in the same execution environment that will launch every review round.
+  - On macOS, Claude can store authentication in Keychain, and a restricted sandbox can report `"loggedIn": false` even when the user's terminal is logged in because it cannot read those credentials. If that happens, retry outside the restricted sandbox, requesting credential-access approval when required, and run every later `claude` command in that same context. Only ask the user to log in when the unrestricted check also reports that they are logged out.
+  - In an Amp orb (`AMP_ORB` is set), the orb does not inherit the Mac's login or Keychain. If authentication is missing or access is denied, report the prerequisite and stop. Do not copy credentials or host configuration, request secrets in chat, change permissions, or switch execution environments to bypass a restriction. Installation and authentication must use an approved setup for that environment.
+- Load the `review-pr` skill by name through the driving agent's skill tool. Set `RUBRIC_PATH` to `SKILL.md` inside the actual base directory that tool returns, and read its complete text into `RUBRIC` with `RUBRIC="$(cat "$RUBRIC_PATH")"`. Stop if the skill or file is unavailable. Pass this text to Claude in every round; do not assume Claude has the skill installed or can expand a slash command. Global skills can have separate revision-specific base directories.
 - Resolve the default branch from `git symbolic-ref --quiet refs/remotes/origin/HEAD` (strip `refs/remotes/origin/`), falling back to `main`, then `master`.
 - Choose the base ref: prefer `origin/<name>` whenever it resolves, and fall back to the local branch name only when it does not. The remote ref is right in both awkward cases — on the default branch, comparing local `main` against itself reviews nothing, and on a feature branch, a missing or stale local `main` silently reviews against the wrong base. Confirm with `git rev-parse --verify`.
 - Fix the diff point once: `BASE_SHA="$(git merge-base HEAD "$BASE" 2>/dev/null || git rev-parse HEAD)"`. Every case collapses into that one SHA — on a feature branch it is the fork point, and when the base is already at HEAD or no base ref resolves at all it is HEAD, which makes the diff the working tree alone. There is no case where the review is skipped.
 - `git status --porcelain` — informational. It tells you whether there is uncommitted or untracked work to mention in the report; it does not gate anything.
-- `mktemp -d` for the round artifacts. Create `$DIR/declined.md` empty; it accumulates the findings you decline and is what round two onward hands back to the reviewer.
+- Make a directory for the round artifacts. Outside an orb, use `DIR="$(mktemp -d)"`. In an Amp orb (`AMP_ORB` is set), keep them under `.amp/in/artifacts/`: first ensure `/.amp/in/` is in the repository-local exclude file returned by `git rev-parse --git-path info/exclude`, preserving existing rules and leaving tracked ignore files alone, then create the directory and use `DIR="$(mktemp -d .amp/in/artifacts/review-with-claude.XXXXXX)"`. Create `$DIR/declined.md` empty; it accumulates the findings you decline and is what round two onward hands back to the reviewer.
 
 Do not pass `--model`. The reviewer should inherit the user's configured model; silently downgrading it weakens every finding.
 
@@ -56,7 +59,9 @@ required by a real invariant, an established project boundary, or a stated near-
 requirement. Prefer a fix that deletes or collapses code over one that adds another
 abstraction. Finding nothing is a valid and useful result.'
 
-claude -p "/review-pr Review every change on this branch. Diff the working tree against
+claude -p "$RUBRIC
+
+Review every change on this branch. Diff the working tree against
 $BASE_SHA (\`git diff $BASE_SHA\`) — that single diff covers committed, staged, and unstaged
 work — then read every file listed by \`git ls-files --others --exclude-standard\` as newly
 added. Together that is the whole change under review. $STANCE" \
@@ -66,7 +71,7 @@ added. Together that is the whole change under review. $STANCE" \
 
 One run, not two. `git diff $BASE_SHA` compares the merge base against the working tree, so committed and uncommitted work arrive in the same diff; untracked files are the only gap, and the `ls-files` half closes it. Splitting the scope hides the bug that only exists between the halves — a commit and an uncommitted edit that break each other are invisible to a reviewer that sees one without the other — and costs a second billed session to do it.
 
-The stance sharpens `review-pr`'s rubric; it does not replace it. Keep the `/review-pr` prefix — it carries the priority scale and the report format that steps 3 and 6 parse.
+The stance sharpens `review-pr`'s rubric; it does not replace it. Keep the complete `$RUBRIC` text in each prompt — it carries the priority scale and the report format that steps 3 and 6 parse.
 
 ### Hand back what you declined
 
@@ -75,7 +80,9 @@ From round two, when `$DIR/declined.md` is non-empty, read it in and append it t
 ```sh
 DECLINED="$(cat "$DIR/declined.md")"
 
-claude -p "/review-pr Review every change on this branch ... $STANCE $DECLINED" \
+claude -p "$RUBRIC
+
+Review every change on this branch ... $STANCE $DECLINED" \
   --permission-mode dontAsk --tools "Read,Grep,Glob,Bash" \
   --output-format json < /dev/null > "$DIR/r$N.json"
 ```

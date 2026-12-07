@@ -1,9 +1,11 @@
 ---
 name: principle-build-the-lever
-description: "Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+description: "Builds the smallest rerunnable tool that does or proves non-trivial edits, migrations, analyses, or checks. Use only when the user explicitly requests principle-build-the-lever or applicable guidance explicitly requires this skill, not merely because work is non-trivial."
 disable-model-invocation: true
 ---
 # Build the Lever
+
+Apply this skill only when explicitly requested by name or explicitly required by applicable guidance. Agents that ignore `disable-model-invocation`, such as Amp, must follow this rule themselves.
 
 When the work isn't trivial, build the tool that does it instead of doing it by hand.
 
@@ -18,6 +20,6 @@ Default to building the lever. Skip it only when the task is trivial, a couple o
 - Applying this principle produces a file. If you cited it and there is no codemod, script, generator, or delegate skill in the diff, you didn't apply it.
 - Commit the lever when the work outlives the session.
 
-The bar is triviality, not repetition. A one-off still earns a lever when the lever is what makes the work checkable. Per the [Laziness Protocol](../principle-laziness-protocol/SKILL.md), build the smallest script that does or proves the job, never a framework.
+The bar is triviality, not repetition. A one-off still earns a lever when the lever is what makes the work checkable. Build the smallest script that does or proves the job, never a framework. Load `principle-laziness-protocol` by name if its full guidance is needed; do not assume global skills share a sibling directory.
 
-This is throughput and reviewability on the work in front of you. For scripting the verification itself, see [Prove It Works](../prove-it-works/SKILL.md).
+This is throughput and reviewability on the work in front of you. For scripting the verification itself, load `prove-it-works` by name.

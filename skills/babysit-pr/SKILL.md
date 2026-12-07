@@ -1,6 +1,7 @@
 ---
 name: babysit-pr
 description: Watch an open pull request through to green and mergeable — address review comments, rebase past merge conflicts, push the fix, resolve the bot threads it settles, wait for CI, and fix whatever failed, round after round. Use when the user invokes $babysit-pr or asks to babysit a PR, handle PR comments, fix failing CI or a merge conflict, keep working a PR until the checks pass, or respond to review feedback on the current branch. The only reply it ever posts is a brief note on feedback it declines; everything else it answers with code.
+compatibility: Requires Git, jq, and GitHub CLI authentication for the target repository in the current environment. Graphite repositories also require authenticated gt. CI execution and GitHub permissions are external prerequisites.
 ---
 
 # Babysit a pull request
@@ -14,7 +15,7 @@ Two rules hold for the whole run:
 - **The only reply you ever write is a decline.** When you decide not to act on a piece of feedback, post one brief comment on that thread saying why. Every other response is code: never reply to acknowledge, to agree, to explain a fix you made, to thank anyone, or to summarise. A fix speaks for itself.
 - **Never resolve a human's thread.** Fix what they raised, then leave it open for them to close. Silently closing a colleague's comment reads as dismissal, and they cannot see that you considered it.
 
-The decline reply is a deliberate exception to the standing "never answer GitHub comments" rule, and it is the entire exception. Invoking this skill authorizes exactly two writes to the conversation — a decline reply, and resolving a bot thread you fixed — and authorizes them without asking each time. It authorizes nothing else.
+A request to babysit a PR permits decline replies and resolving fixed bot threads only within the user's authorization and applicable guidance. It does not override Jorge's rule to ask before answering a human's comment. Obtain that approval before posting a human decline; bot replies and resolutions may proceed when authorized. Never infer permission to merge, deploy, or change repository settings from this skill.
 
 Declining silently is what this replaces. A nit left unresolved with no explanation tells the reviewer nothing: they cannot see whether it was read, considered, or missed. One sentence closes that gap at almost no cost.
 
@@ -23,6 +24,7 @@ Declining silently is what this replaces. A nit left unresolved with no explanat
 Run everything from the repository root (`git rev-parse --show-toplevel`).
 
 - `command -v gh` and `command -v jq`; `gh auth status` must show an authenticated account. Stop if not.
+- Check prerequisites in the environment that will run the workflow. An orb does not inherit the Mac's GitHub or Graphite authentication. Report missing tools, permissions, or authentication rather than copying credentials or bypassing restrictions.
 - Find the PR for the current branch: `gh pr view --json number,url,state,isDraft,headRefName,baseRefName`. If there is no PR, or its `state` is not `OPEN`, stop and say so — there is nothing to babysit. Keep `baseRefName` as `$BASE`; step 4 rebases onto it.
 - **The working tree must be clean** (`git status --porcelain` empty). This run amends the branch, so uncommitted work would be swept into the PR's commit. If the tree is dirty, stop and tell the user what is uncommitted rather than guessing.
 - `git fetch` and confirm the local branch is not behind its remote. Amending on a stale branch and force-pushing destroys whatever landed in between.

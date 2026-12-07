@@ -1,6 +1,7 @@
 ---
 name: review-with-codex
 description: Delegate a full, prioritized code review of the current branch to the Codex CLI, then fix the findings and re-review until Codex reports the branch clean. Use when the user invokes $review-with-codex or asks to review the branch with Codex, run a codex review, or get a second opinion on the current changes from Codex. Codex only reviews; this agent does all the fixing, and never commits, pushes, or posts to GitHub.
+compatibility: Requires Git and an authenticated Codex CLI with exec review support in the current execution environment. Publishing this skill does not install tools or transfer authentication.
 ---
 
 # Review with Codex
@@ -19,14 +20,15 @@ If you are running in an Amp orb (`AMP_ORB` is set), do not run this skill. The 
 
 Run everything from the repository root (`git rev-parse --show-toplevel`).
 
-- `command -v codex` — if Codex is missing, say so and stop. Do not substitute your own review.
+- `command -v git` and `command -v codex` — if either is missing, say so and stop. Do not substitute your own review.
+- Run `codex login status` and confirm `codex exec review --help` works in the same execution environment that will launch every round. An orb does not inherit the Mac's login or configuration. If either check fails, report the prerequisite and stop. Do not copy credentials or host configuration, request secrets in chat, change permissions, or switch execution environments to bypass a restriction. Installation and authentication must use an approved setup for that environment.
 - Resolve the default branch from `git symbolic-ref --quiet refs/remotes/origin/HEAD` (strip `refs/remotes/origin/`), falling back to `main`, then `master`.
 - Choose the base ref: prefer `origin/<name>` whenever it resolves, and fall back to the local branch name only when it does not. The remote ref is right in both awkward cases — on the default branch, comparing local `main` against itself reviews nothing, and on a feature branch, a missing or stale local `main` silently reviews against the wrong base. Confirm with `git rev-parse --verify`.
 - Fix the diff point once: `BASE_SHA="$(git merge-base HEAD "$BASE" 2>/dev/null || git rev-parse HEAD)"`. Every case collapses into that one SHA — on a feature branch it is the fork point, and when the base is already at HEAD or no base ref resolves at all it is HEAD, which makes the diff the working tree alone. There is no case where the review is skipped.
 - `git status --porcelain` — informational. It tells you whether there is uncommitted or untracked work to mention in the report; it does not gate anything.
 - `mktemp -d` for the round artifacts. Create `$DIR/declined.md` empty; it accumulates the findings you decline and is what round two onward hands back to Codex.
 
-Codex inherits its model and reasoning effort from `~/.codex/config.toml`. Do not override them.
+Codex inherits its model and reasoning effort from `~/.codex/config.toml` in the environment that runs it. Do not override them or copy that configuration into another environment.
 
 ## 2. Run a review round
 

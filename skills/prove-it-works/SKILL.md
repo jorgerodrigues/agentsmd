@@ -1,10 +1,12 @@
 ---
 name: prove-it-works
-description: "Apply after completing a task, before declaring it done. Verify the actual result directly with repeatable checks. Show captured screenshots, videos, or live demos when they help a human check the feature, and clean up temporary evidence."
+description: "Verifies the actual task result with repeatable checks and useful visual evidence. Use only when the user explicitly requests prove-it-works or applicable guidance explicitly requires this skill, not merely because a task is complete."
 disable-model-invocation: true
 ---
 
 # Prove It Works
+
+Apply this skill only when explicitly requested by name or explicitly required by applicable guidance. Agents that ignore `disable-model-invocation`, such as Amp, must follow this rule themselves.
 
 Verify every task output by checking the real thing directly. Do not infer success from proxies, agent reports, or a successful build alone.
 
@@ -39,7 +41,7 @@ When the task includes creating or updating a PR, screenshots and videos may go 
 
 ## Clean up temporary evidence
 
-Follow [Test Assets](../test-assets/SKILL.md) for capture locations and cleanup. Store screenshots and recordings in `~/Developer/test-assets/<branch>/`. Track the files created by the current task.
+Load the `test-assets` skill by name for execution-local capture locations and cleanup. Do not assume another global skill is in a sibling directory; Amp can materialize each skill in a separate revision-specific base directory. Track the files created by the current task.
 
 After inspection and presentation, delete temporary captures, disposable logs, and intermediate files unless the human explicitly asks to keep them. An open branch or PR is not a reason to keep local captures. A working attachment in the chat or PR may remain after its local source is deleted.
 

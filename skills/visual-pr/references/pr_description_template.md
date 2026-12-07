@@ -1,4 +1,4 @@
-[{RELEVANT LINK}]({RELEVANT LINK})  | [{RELEVANT LINK 2}]({RELEVANT LINK 2})  | ...
+{Optional header: known ticket or related document links, separated by ` | `. Omit it when there are none; do not invent task or attachment URLs.}
 
 ## Why the change
 

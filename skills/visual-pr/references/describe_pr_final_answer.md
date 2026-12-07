@@ -1,18 +1,11 @@
-### Status
+Lead with the actual delivery state in one short paragraph. Use the matching form below, replacing placeholders and omitting unavailable links.
 
-- PR: [#{number} - {title}]({pr_url})
-- Description saved: [.humanlayer/tasks/{task-dir}/pr-description.md](cloud permalink from hook)
-- Ticket: [{TICKET_ID}]({ticket_url}) (if applicable)
+For a confirmed update:
 
-### Summary
+Updated the description for [PR #{number}]({pr_url}). {Summarize the change in one or two short sentences.}
 
-[2-3 sentence summary of what the PR does and key implementation decisions]
+For an unpublished draft:
 
-### Files Changed
+Prepared the PR description locally at `{workspace-relative-path}`. It has not been published. {Name the specific approval or prerequisite still needed.}
 
-- `{file_path}` - [brief description]
-- ...
-
-### Next Steps
-
-The PR description has been updated at [pr_url].
+Include a saved-description link only if an available tool returned a working URL the reader can open. Do not invent a cloud permalink or assume an upload hook exists. Add a ticket link, file detail, or next action only when it helps the reader. Do not imply a commit, push, merge, or deployment occurred unless it did.

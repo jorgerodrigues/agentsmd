@@ -43,10 +43,10 @@
       "when": ["apps/web/**", "apps/api/**", "packages/**", "package.json", "pnpm-{lock,workspace}.yaml", "tsconfig*.json", ".node-version"]
     },
     {
-      "name": "api-eslint",
+      "name": "api-lint",
       "cwd": "apps/api",
-      "command": "mkdir -p node_modules/.cache/preflight && pnpm exec eslint . --cache --cache-location node_modules/.cache/preflight/eslint",
-      "when": ["apps/api/**", "packages/**", "package.json", "pnpm-{lock,workspace}.yaml", "eslint.config.*", ".node-version"]
+      "command": "pnpm lint",
+      "when": ["apps/api/**", "packages/**", "package.json", "pnpm-{lock,workspace}.yaml", ".oxfmtrc.json", "dependency-cruiser.base.cjs", ".node-version"]
     }
   ],
   "rules": [

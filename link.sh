@@ -60,7 +60,9 @@ backup() {
 # instruction ancestor walk, which only reaches it for repos under $HOME, while
 # $HOME/.claude/CLAUDE.md is user memory and loads from anywhere. Inside $HOME
 # they resolve to the same physical file, so the overlap costs nothing.
-for link in "$HOME/AGENTS.md" "$HOME/CLAUDE.md" "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"; do
+# Antigravity reads its global rules from $HOME/.gemini/AGENTS.md and stops its
+# parent-folder search at the repository root, so it never reaches $HOME/AGENTS.md.
+for link in "$HOME/AGENTS.md" "$HOME/CLAUDE.md" "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.gemini/AGENTS.md"; do
   dir=$(dirname "$link")
   if [ ! -d "$dir" ]; then
     echo "skip  $link ($dir does not exist)"

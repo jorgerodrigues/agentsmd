@@ -14,7 +14,7 @@ Each round is a fresh session with no memory of the last one, so a decision you 
 
 This works from any driving agent, including Claude Code — a fresh session is still an independent reader of the same diff.
 
-If you are running in an Amp orb (`AMP_ORB` is set), do not run this skill. The Claude CLI is not reliably installed or logged in there. Run Amp's native review instead, the built-in `review` prompt, and fix its findings the same way. Tell the user in one sentence that you used the Amp review because this is an orb.
+Cloud sandboxes, such as an Amp orb, Codex cloud, or an Antigravity remote agent, often have no Claude CLI or no login for it. When the preflight finds `claude` missing or logged out in a cloud sandbox, do not install it, copy credentials, or bypass a restriction. Run the host's own independent review instead and fix its findings the same way: Amp's built-in `review` prompt in an Amp orb, Codex's native review in Codex, or otherwise a fresh subagent given the complete `review-pr` rubric. Tell the user in one sentence which review ran and why. If the host offers none of these, report the missing CLI and stop. On the user's own machine, a missing or logged-out CLI is a setup problem: say so and stop.
 
 The review rubric lives in the `review-pr` skill, not here. This skill only drives the loop.
 
@@ -22,10 +22,10 @@ The review rubric lives in the `review-pr` skill, not here. This skill only driv
 
 Run everything from the repository root (`git rev-parse --show-toplevel`).
 
-- `command -v git`, `command -v claude`, and `command -v jq` — all are required. If one is missing, say so and stop. Do not substitute your own review.
+- `command -v git`, `command -v claude`, and `command -v jq` — all are required. If `claude` is missing in a cloud sandbox, use the host's review as described above. Otherwise, if one is missing, say so and stop. Do not review the diff yourself in your own context.
 - Run `claude auth status` in the same execution environment that will launch every review round.
   - On macOS, Claude can store authentication in Keychain, and a restricted sandbox can report `"loggedIn": false` even when the user's terminal is logged in because it cannot read those credentials. If that happens, retry outside the restricted sandbox, requesting credential-access approval when required, and run every later `claude` command in that same context. Only ask the user to log in when the unrestricted check also reports that they are logged out.
-  - In an Amp orb (`AMP_ORB` is set), the orb does not inherit the Mac's login or Keychain. If authentication is missing or access is denied, report the prerequisite and stop. Do not copy credentials or host configuration, request secrets in chat, change permissions, or switch execution environments to bypass a restriction. Installation and authentication must use an approved setup for that environment.
+  - A cloud sandbox does not inherit the Mac's login or Keychain. If authentication is missing or access is denied there, use the host's review as described above. Do not copy credentials or host configuration, request secrets in chat, change permissions, or switch execution environments to bypass a restriction. Installation and authentication must use an approved setup for that environment.
 - Load the `review-pr` skill by name through the driving agent's skill tool. Set `RUBRIC_PATH` to `SKILL.md` inside the actual base directory that tool returns, and read its complete text into `RUBRIC` with `RUBRIC="$(cat "$RUBRIC_PATH")"`. Stop if the skill or file is unavailable. Pass this text to Claude in every round; do not assume Claude has the skill installed or can expand a slash command. Global skills can have separate revision-specific base directories.
 - Resolve the default branch from `git symbolic-ref --quiet refs/remotes/origin/HEAD` (strip `refs/remotes/origin/`), falling back to `main`, then `master`.
 - Choose the base ref: prefer `origin/<name>` whenever it resolves, and fall back to the local branch name only when it does not. The remote ref is right in both awkward cases — on the default branch, comparing local `main` against itself reviews nothing, and on a feature branch, a missing or stale local `main` silently reviews against the wrong base. Confirm with `git rev-parse --verify`.

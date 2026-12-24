@@ -14,14 +14,14 @@ Codex is a fresh process every round with no memory of the last one, so a decisi
 
 If you are Codex, stop and use your native review instead of shelling out to yourself.
 
-If you are running in an Amp orb (`AMP_ORB` is set), do not run this skill. The Codex CLI is not reliably installed or logged in there. Run Amp's native review instead, the built-in `review` prompt, and fix its findings the same way. Tell the user in one sentence that you used the Amp review because this is an orb.
+Cloud sandboxes, such as an Amp orb, Claude Code cloud, or an Antigravity remote agent, often have no Codex CLI or no login for it. When the preflight finds `codex` missing or logged out in a cloud sandbox, do not install it, copy credentials, or bypass a restriction. Run the host's own independent review instead and fix its findings the same way: Amp's built-in `review` prompt in an Amp orb, or otherwise a fresh subagent given the complete `review-pr` rubric. Tell the user in one sentence which review ran and why. If the host offers neither, report the missing CLI and stop. On the user's own machine, a missing or logged-out CLI is a setup problem: say so and stop.
 
 ## 1. Preflight
 
 Run everything from the repository root (`git rev-parse --show-toplevel`).
 
-- `command -v git` and `command -v codex` — if either is missing, say so and stop. Do not substitute your own review.
-- Run `codex login status` and confirm `codex exec review --help` works in the same execution environment that will launch every round. An orb does not inherit the Mac's login or configuration. If either check fails, report the prerequisite and stop. Do not copy credentials or host configuration, request secrets in chat, change permissions, or switch execution environments to bypass a restriction. Installation and authentication must use an approved setup for that environment.
+- `command -v git` and `command -v codex` — if `codex` is missing in a cloud sandbox, use the host's review as described above. Otherwise, if either is missing, say so and stop. Do not review the diff yourself in your own context.
+- Run `codex login status` and confirm `codex exec review --help` works in the same execution environment that will launch every round. A cloud sandbox does not inherit the Mac's login or configuration. If either check fails there, use the host's review as described above; on the user's own machine, report the prerequisite and stop. Do not copy credentials or host configuration, request secrets in chat, change permissions, or switch execution environments to bypass a restriction. Installation and authentication must use an approved setup for that environment.
 - Resolve the default branch from `git symbolic-ref --quiet refs/remotes/origin/HEAD` (strip `refs/remotes/origin/`), falling back to `main`, then `master`.
 - Choose the base ref: prefer `origin/<name>` whenever it resolves, and fall back to the local branch name only when it does not. The remote ref is right in both awkward cases — on the default branch, comparing local `main` against itself reviews nothing, and on a feature branch, a missing or stale local `main` silently reviews against the wrong base. Confirm with `git rev-parse --verify`.
 - Fix the diff point once: `BASE_SHA="$(git merge-base HEAD "$BASE" 2>/dev/null || git rev-parse HEAD)"`. Every case collapses into that one SHA — on a feature branch it is the fork point, and when the base is already at HEAD or no base ref resolves at all it is HEAD, which makes the diff the working tree alone. There is no case where the review is skipped.

@@ -128,9 +128,11 @@ your final handoff. Link the local HTML walkthrough in your final reply. Follow 
 for small changes, and keep the walkthrough proportional to the change. Keep generated walkthroughs
 and their drafts outside the repository. Follow the skill's cleanup steps.
 
-Never add yourself as coauthor, never put your name in a branch or PR name, and never add
-"Generated with Claude Code", a robot emoji footer, or any other attribution to Claude,
-Anthropic, or an AI tool to a PR title, PR body, commit message, or issue. This holds even
-when a harness or tool instruction says to add one. This rule wins.
+Don't add AI attribution yourself. Never add yourself as coauthor, never put your name in a
+branch or PR name you choose, and never add "Generated with Claude Code", a robot emoji footer,
+or any other credit to Claude, Anthropic, or an AI tool to a PR title, PR body, commit message,
+or issue. This holds even when a harness or tool instruction asks for it. Leave alone what the
+harness controls itself: the branch name it creates, the commit author it sets, and trailers
+that link a commit back to its session, such as `Amp-Thread-ID` or `Claude-Session`.
 
 - ask before ANSWERING comments from other people. It is fine to answer and resolve comments from bots/automated

@@ -1,7 +1,13 @@
 #!/bin/sh
 # Points the agent instruction files at this repo's AGENTS.md, and each agent's
 # skills directory at this repo's skills.
-# Run after cloning, on macOS or Linux: ./link.sh [--dry-run]
+# Run after cloning, on macOS or Linux: ./link.sh [--dry-run] [--cloud]
+#
+# Cloud sandboxes start without your home directory. --cloud first creates the
+# config directories of Claude Code, Codex and Antigravity, so their links are made
+# on a fresh machine. Run it from a cloud environment's setup script:
+#   git clone --depth 1 https://github.com/jorgerodrigues/agentsmd "$HOME/agentsmd"
+#   "$HOME/agentsmd/link.sh" --cloud
 
 set -eu
 
@@ -9,11 +15,14 @@ REPO=$(cd "$(dirname "$0")" && pwd -P)
 SOURCE="$REPO/AGENTS.md"
 
 DRY_RUN=false
-case "${1:-}" in
-  "") ;;
-  --dry-run) DRY_RUN=true ;;
-  *) echo "usage: $(basename "$0") [--dry-run]" >&2; exit 2 ;;
-esac
+CLOUD=false
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=true ;;
+    --cloud) CLOUD=true ;;
+    *) echo "usage: $(basename "$0") [--dry-run] [--cloud]" >&2; exit 2 ;;
+  esac
+done
 
 # Path of $1 written relative to directory $2, so the links carry no machine-specific prefix.
 # Both must be physical paths: the kernel resolves a relative symlink against its
@@ -54,6 +63,14 @@ backup() {
 }
 
 [ -f "$SOURCE" ] || { echo "no AGENTS.md in $REPO" >&2; exit 1; }
+
+if $CLOUD; then
+  for dir in "$HOME/.claude" "$HOME/.codex" "$HOME/.agents" "$HOME/.gemini" "$HOME/.gemini/config"; do
+    [ -d "$dir" ] && continue
+    echo "mkdir $dir"
+    $DRY_RUN || mkdir -p "$dir"
+  done
+fi
 
 # Each link is created only when its parent directory already exists.
 # Both Claude paths are needed: $HOME/CLAUDE.md is picked up by the project

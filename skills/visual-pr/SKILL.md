@@ -1,6 +1,7 @@
 ---
 name: visual-pr
 description: Creates or updates a concise pull request description with useful structural views. Use only when the user explicitly invokes visual-pr by name.
+disable-model-invocation: true
 compatibility: Requires Git and GitHub CLI authentication for the target repository. Optional hosted media needs an available attachment service; no HumanLayer hooks are assumed.
 ---
 
@@ -8,9 +9,9 @@ compatibility: Requires Git and GitHub CLI authentication for the target reposit
 
 Create or update the pull request for the current task with a concise description that helps a reviewer understand why the change exists and the shape of the implementation.
 
-Use this skill only when explicitly invoked by name. No agent enforces this, so follow it yourself. Loading the skill does not itself authorize commits, pushes, or remote PR changes. Prepare a local draft and ask for any authorization the current request does not provide.
+Use this skill only when explicitly invoked by name. Agents that ignore `disable-model-invocation`, such as Amp, must follow this rule themselves. Loading the skill does not itself authorize commits, pushes, or remote PR changes. Prepare a local draft and ask for any authorization the current request does not provide.
 
-Resolve bundled `references/` paths relative to the base directory Amp reports when this skill loads, not the working directory or a placeholder variable.
+Resolve bundled `references/` paths relative to the base directory your agent reports when this skill loads, not the working directory or a placeholder variable.
 
 ## Workflow
 

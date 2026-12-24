@@ -1,0 +1,6 @@
+interface:
+  display_name: "Visual PR"
+  short_description: "Write a PR description with structural views"
+
+policy:
+  allow_implicit_invocation: false

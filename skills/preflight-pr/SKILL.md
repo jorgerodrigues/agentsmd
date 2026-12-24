@@ -10,6 +10,8 @@ Before each push, run `node <skill-directory>/scripts/ready.mjs` from the reposi
 
 Read the diagnostics above each `FAIL` summary. Paths are relative to the repository root. If a tool does not report a location, the gate gives a short error summary; rerun that step's command for full output. Generators can rewrite files. Review and commit their output before rerunning. The gate runs all applicable steps sequentially and exits 1 if any fail. Add `--json` for the same result as structured data.
 
+Some failures come from the machine, not the code: a missing tool or service, no network, or an older Node. Cloud sandboxes hit these often. Claude Code cloud, for example, defaults to Node 22 and keeps Node 24 under `/opt/node24/bin`. Report such a failure as an environment gap, say which step it blocked, and ask before pushing.
+
 The gate compares against the merge base with local `origin/HEAD` and includes committed, staged, unstaged, and untracked paths. It does not fetch. If `origin/HEAD` is missing, fetch and set it with `git remote set-head origin --auto`, or pass `--base <ref>` with the verified default branch ref. Deepen a shallow checkout if it cannot find the merge base.
 
 ## Add a profile

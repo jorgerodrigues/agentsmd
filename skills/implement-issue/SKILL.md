@@ -29,6 +29,11 @@ Use the PR's actual base or the tracked stack parent for the review when known. 
 
 Before every push, load `preflight-pr` if available and require its gate to pass when the repository has a profile.
 
+Check GitHub access before you submit. Some cloud sandboxes limit it, and the rest of this stage and stage 4 depend on it:
+
+- If a push fails because the environment has no GitHub access, as in Codex cloud, leave the reviewed work committed on the task branch. Ask the user to open the PR from the chat, then skip stage 4.
+- If pushing works but `gh api graphql -f query='{viewer{login}}'` fails, as in Claude Code cloud, push the branch and open the PR with `gh api repos/{owner}/{repo}/pulls`. Leave out `draft` when the full workflow is authorized, because only GraphQL can mark a draft ready. Then skip stage 4 and tell the user that the host's own PR monitoring, such as Claude Code's Auto-fix, can take over.
+
 If the user asked to keep the work local, hand off after review. Otherwise, follow the repository's branch workflow and run any checks it requires before submitting. Prefer `gh` for GitHub operations and native GitHub stacks through `gh stack` from `github/gh-stack` for dependent branches. Use ordinary Git to stage and commit changes. Reuse the PR on the task branch or open a draft with `gh pr create --draft` for an unstacked branch or `gh stack submit --auto` for an authorized stack. Write or update the description with `gh pr edit`, follow the repository's required template and skills, and link the Linear issue.
 
 Graphite configuration or an installed `gt` does not select Graphite. Use it only when the user explicitly requests it, the repository requires it, or `gh` and `gh stack` cannot safely handle the existing stack. State the concrete reason before using it. If native GitHub stacks are unavailable, prefer ordinary PRs through `gh` where the branch chain can be preserved safely. When adopting an existing stack, preserve branch order, PR bases, and existing review work.

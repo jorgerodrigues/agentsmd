@@ -1,7 +1,7 @@
 ---
 name: babysit-pr
 description: Watch an open pull request through to green and mergeable — address review comments, rebase past merge conflicts, push the fix, resolve the bot threads it settles, wait for CI, and fix whatever failed, round after round. Use when the user invokes $babysit-pr or asks to babysit a PR, handle PR comments, fix failing CI or a merge conflict, keep working a PR until the checks pass, or respond to review feedback on the current branch. The only reply it ever posts is a brief note on feedback it declines; everything else it answers with code.
-compatibility: Requires Git, jq, and GitHub CLI authentication for the target repository in the current environment. Graphite repositories also require authenticated gt. CI execution and GitHub permissions are external prerequisites.
+compatibility: Requires Git, jq, and GitHub CLI authentication with GraphQL access for the target repository in the current environment. Graphite repositories also require authenticated gt. CI execution and GitHub permissions are external prerequisites.
 ---
 
 # Babysit a pull request
@@ -24,7 +24,8 @@ Declining silently is what this replaces. A nit left unresolved with no explanat
 Run everything from the repository root (`git rev-parse --show-toplevel`).
 
 - `command -v gh` and `command -v jq`; `gh auth status` must show an authenticated account. Stop if not.
-- Check prerequisites in the environment that will run the workflow. An orb does not inherit the Mac's GitHub or Graphite authentication. Report missing tools, permissions, or authentication rather than copying credentials or bypassing restrictions.
+- `gh api graphql -f query='{viewer{login}}'` must succeed. Review threads exist only in GraphQL, and `gh pr` uses it too, but some cloud sandboxes block it: Claude Code cloud's GitHub proxy answers every GraphQL request with a 403. If the check fails, stop and say in one sentence that this environment cannot babysit a PR. In Claude Code cloud, point the user to its Auto-fix for pull requests instead.
+- Check prerequisites in the environment that will run the workflow. A cloud sandbox does not inherit the Mac's GitHub or Graphite authentication. Report missing tools, permissions, or authentication rather than copying credentials or bypassing restrictions.
 - Find the PR for the current branch: `gh pr view --json number,url,state,isDraft,headRefName,baseRefName`. If there is no PR, or its `state` is not `OPEN`, stop and say so — there is nothing to babysit. Keep `baseRefName` as `$BASE`; step 4 rebases onto it.
 - **The working tree must be clean** (`git status --porcelain` empty). This run amends the branch, so uncommitted work would be swept into the PR's commit. If the tree is dirty, stop and tell the user what is uncommitted rather than guessing.
 - `git fetch` and confirm the local branch is not behind its remote. Amending on a stale branch and force-pushing destroys whatever landed in between.

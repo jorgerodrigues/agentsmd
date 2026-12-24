@@ -1,12 +1,12 @@
 #!/bin/sh
-# Points the agent instruction files at this repo's agents.md, and each agent's
+# Points the agent instruction files at this repo's AGENTS.md, and each agent's
 # skills directory at this repo's skills.
 # Run after cloning, on macOS or Linux: ./link.sh [--dry-run]
 
 set -eu
 
 REPO=$(cd "$(dirname "$0")" && pwd -P)
-SOURCE="$REPO/agents.md"
+SOURCE="$REPO/AGENTS.md"
 
 DRY_RUN=false
 case "${1:-}" in
@@ -53,7 +53,7 @@ backup() {
   fi
 }
 
-[ -f "$SOURCE" ] || { echo "no agents.md in $REPO" >&2; exit 1; }
+[ -f "$SOURCE" ] || { echo "no AGENTS.md in $REPO" >&2; exit 1; }
 
 # Each link is created only when its parent directory already exists.
 # Both Claude paths are needed: $HOME/CLAUDE.md is picked up by the project

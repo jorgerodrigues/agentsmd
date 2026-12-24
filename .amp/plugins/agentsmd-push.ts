@@ -55,7 +55,7 @@ async function markSeen(seen: string[], ids: string[]): Promise<void> {
 function syncPrompt(sha: string, deliveryID: string): string {
 	return `A signed GitHub push to main of ${REPOSITORY} arrived (head commit ${sha}, delivery ${deliveryID}).
 
-Run the agentsmd sync now. Read this thread's schedule with get_schedule and follow its saved prompt exactly: skills as an exact copy into the user-skills repository, then Global AGENTS.md, with notify_user on any failure or if agents.md is over 8,000 characters. Use the latest origin/main, which may already be newer than ${sha}. If the skills repository already matches, do not commit.
+Run the agentsmd sync now. Read this thread's schedule with get_schedule and follow its saved prompt exactly: skills as an exact copy into the user-skills repository, then Global AGENTS.md, with notify_user on any failure or if AGENTS.md is over 8,000 characters. Use the latest origin/main, which may already be newer than ${sha}. If the skills repository already matches, do not commit.
 
 End with a short reply: what changed in skills by name, and whether Global AGENTS.md was updated.`
 }

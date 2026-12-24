@@ -93,8 +93,8 @@ The optional sections are added only if relevant.
 - Use realistic fixtures when behaviour depends on real formats, integrations or protocols.
 - Never delete or skip a test to make something pass. Fix the code.
 - No test is better than a useless test.
-- Save screenshots and video captures in `~/Developer/test-assets/<branch>`. Follow the
-  `test-assets` skill. Delete the folder when the branch is done.
+- Save screenshots and video captures where the `test-assets` skill says for the machine you
+  run on. Delete them when the branch is done.
 
 ### Before calling it done
 
@@ -124,9 +124,16 @@ The optional sections are added only if relevant.
   `gh stack rebase` when the result needs local checks before publication.
 
 When you finish implementation work on a pull request, use the `pr-walkthrough` skill before
-your final handoff. Link the local HTML walkthrough in your final reply. Follow this rule even
-for small changes, and keep the walkthrough proportional to the change. Keep generated walkthroughs
-and their drafts outside the repository. Follow the skill's cleanup steps.
+your final handoff. Follow this rule even for small changes, and keep the walkthrough
+proportional to the change. Deliver it where I can open it:
+
+- On my own machine, link the local HTML file in your final reply.
+- In an Amp orb, publish the HTML as an Amp page artifact and link that.
+- In any other cloud sandbox, such as Claude Code cloud, Codex cloud or an Antigravity remote
+  agent, skip the HTML and give a short Markdown walkthrough in your final reply.
+
+Keep generated walkthroughs and their drafts outside the repository. Follow the skill's cleanup
+steps.
 
 Don't add AI attribution yourself. Never add yourself as coauthor, never put your name in a
 branch or PR name you choose, and never add "Generated with Claude Code", a robot emoji footer,

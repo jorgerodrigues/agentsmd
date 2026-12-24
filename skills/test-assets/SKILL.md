@@ -1,36 +1,44 @@
 ---
 name: test-assets
-description: Stores temporary screenshots, recordings, and similar test captures in an execution-local branch and task folder. Use before saving captures to check or show work. Follows workspace capture rules, uses ignored workspace storage in orbs, and deletes each task's captures after inspection and presentation unless the human asks to keep them.
+description: Stores temporary screenshots, recordings, and similar test captures in an execution-local branch and task folder. Use before saving captures to check or show work. Follows workspace capture rules, uses ignored workspace storage in cloud sandboxes such as Amp orbs, and deletes each task's captures after inspection and presentation unless the human asks to keep them.
 ---
 
 # Test assets
 
-Save temporary test assets in a branch and task folder in the current execution environment. Delete each task's captures after inspection and presentation unless the human explicitly asks to keep them. An orb's filesystem is not the Mac's filesystem, and publishing this skill does not sync captures between them.
+Save temporary test assets in a branch and task folder in the current execution environment. Delete each task's captures after inspection and presentation unless the human explicitly asks to keep them. A cloud sandbox's filesystem is not the Mac's filesystem, and publishing this skill does not sync captures between them.
 
 Test assets are screenshots, screen recordings, video captures and similar files you make to check or show your work. They are not test fixtures. Fixtures that tests read belong in the repo.
 
 ## Save
 
-Follow applicable workspace capture rules first. On Jorge's local runner, use `~/Developer/test-assets/<branch>/` when his guidance requires it. In an orb, use ignored workspace storage under `.amp/in/artifacts/test-assets/<branch>/` unless applicable guidance specifies another orb location. Do not create a Mac-style home directory in an orb just to imitate the local runner.
+Follow applicable workspace capture rules first. Then use the folder for the machine you run on:
+
+- On Jorge's own machine, use `~/Developer/test-assets/<branch>/`.
+- In an Amp orb (`AMP_ORB` is set), use ignored workspace storage under `.amp/in/artifacts/test-assets/<branch>/`, unless applicable guidance names another orb location.
+- In any other cloud sandbox, such as Claude Code cloud (`CLAUDE_CODE_REMOTE` is `true`), Codex cloud, or an Antigravity remote agent, use ignored workspace storage under `.test-assets/<branch>/`.
+
+Do not create a Mac-style home directory in a cloud sandbox just to imitate Jorge's machine.
 
 Name the branch folder after the current branch. Replace `/` with `-` so the branch is one folder. With a detached HEAD, use the checkout's folder name. Give each task its own subfolder so concurrent tasks do not overwrite or delete each other's captures.
 
-For the orb default, run this from the repository. It preserves the repository-local exclude file and does not change tracked ignore files:
+In a cloud sandbox, run this from the repository. Keep the first line in an Amp orb, and use the commented line instead in other cloud sandboxes. It preserves the repository-local exclude file and does not change tracked ignore files:
 
 ```sh
+ignore=/.amp/in/ store=.amp/in/artifacts/test-assets  # Amp orb
+# ignore=/.test-assets/ store=.test-assets            # other cloud sandboxes
 root=$(git rev-parse --show-toplevel)
 exclude=$(git rev-parse --git-path info/exclude)
-if ! grep -Fxq '/.amp/in/' "$exclude"; then
-  printf '\n/.amp/in/\n' >> "$exclude"
+if ! grep -Fxq "$ignore" "$exclude"; then
+  printf '\n%s\n' "$ignore" >> "$exclude"
 fi
 name=$(git branch --show-current | tr / -)
 [ -n "$name" ] || name=$(basename "$root")
-branch_dir="$root/.amp/in/artifacts/test-assets/$name"
+branch_dir="$root/$store/$name"
 mkdir -p "$branch_dir"
 dir=$(mktemp -d "$branch_dir/task.XXXXXX")
 ```
 
-On the local runner, skip the exclude step and set `branch_dir="$HOME/Developer/test-assets/$name"` instead.
+On Jorge's own machine, skip the exclude step and set `branch_dir="$HOME/Developer/test-assets/$name"` instead.
 
 - Point the tool's output path at `$dir`. If a tool saved a file somewhere else, move it into `$dir`.
 - Write only inside this task's `$dir`. Do not touch `readme.md`, other tasks, or the folders of other branches.

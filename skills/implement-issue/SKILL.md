@@ -48,8 +48,8 @@ Wait for the skill's green and mergeable outcome. If it stops with a blocker, re
 
 ## 5. Create the walkthrough
 
-For a PR, use `pr-walkthrough` once babysitting succeeds. Base it on the final pushed revision, including fixes made during babysitting. Link the PR and report the CI outcome.
+For a PR, use `pr-walkthrough` once babysitting succeeds, or once the PR is open when stage 4 was skipped. Base it on the final pushed revision, including fixes made during babysitting. Link the PR and report the CI outcome.
 
-For a run without a PR, use `pr-walkthrough` after review and any authorized commit or push. Give it the Linear issue context, the verified comparison base, and the final reviewed revision or working tree as its input. Use those in place of PR data and label the snapshot in the HTML.
+For a run without a PR, use `pr-walkthrough` after review and any authorized commit or push. Give it the Linear issue context, the verified comparison base, and the final reviewed revision or working tree as its input. Use those in place of PR data and label the snapshot in the walkthrough.
 
-In both cases, link the local HTML walkthrough in the final reply and report the checks and review outcome.
+In both cases, deliver the walkthrough where `pr-walkthrough` says for this environment, and report the checks and review outcome.
